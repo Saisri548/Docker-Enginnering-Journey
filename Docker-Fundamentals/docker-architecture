@@ -1,0 +1,213 @@
+# 02 — Docker Architecture
+
+## 1. Introduction
+
+Docker uses a client-server architecture to manage containerized applications.
+
+The architecture separates the user interface from the background services responsible for managing images, containers, networks, and storage.
+
+Understanding this architecture is important because every Docker operation involves communication between multiple components.
+
+## 2. Docker Architecture Overview
+
+The major architectural components are:
+
+1. Docker Client
+2. Docker Daemon
+3. Docker Engine API
+4. containerd
+5. runc
+6. Docker Registry
+
+## 3. Docker Client
+
+The Docker Client is the interface through which users communicate with Docker.
+
+It is commonly accessed through the Docker Command Line Interface (CLI).
+
+The user submits commands through the client, which sends API requests to the Docker daemon.
+
+Responsibilities:
+
+- Accept user commands.
+- Construct Docker API requests.
+- Communicate with the Docker daemon.
+- Display operation results.
+
+The client does not directly perform all container operations itself.
+
+## 4. Docker Daemon
+
+The Docker daemon, known as `dockerd`, is a background service responsible for managing Docker resources.
+
+It coordinates operations involving:
+
+- Container creation and management.
+- Image building and management.
+- Network creation and configuration.
+- Volume management.
+- Communication with containerd.
+- API request handling.
+
+The daemon continuously manages Docker resources while the Docker Engine is running.
+
+## 5. Docker Engine API
+
+The Docker Engine API provides an interface through which clients communicate with the Docker daemon.
+
+It supports operations such as:
+
+- Creating containers.
+- Starting and stopping containers.
+- Inspecting images.
+- Managing networks.
+- Managing volumes.
+
+Communication commonly takes place through a Unix socket on Linux or a configured network endpoint.
+
+## 6. containerd
+
+containerd is a container runtime responsible for managing the container lifecycle and associated image operations.
+
+It provides functionality for:
+
+- Image transfer.
+- Image storage and management.
+- Container lifecycle coordination.
+- Snapshot management.
+- Runtime integration.
+
+Docker uses containerd as part of its container execution architecture.
+
+containerd is also used independently by other container platforms.
+
+## 7. runc
+
+runc is a low-level container runtime implementation.
+
+It is responsible for creating and running containers according to the Open Container Initiative (OCI) runtime specification.
+
+It interacts with Linux kernel features to establish container isolation.
+
+Its responsibilities include configuring:
+
+- Namespaces.
+- Control groups.
+- Root filesystem.
+- Process execution.
+- Container security settings.
+
+## 8. Docker Registry
+
+A Docker Registry is a system used to store and distribute container images.
+
+Docker Hub is a commonly used public image registry.
+
+Registries allow organizations and developers to:
+
+- Store application images.
+- Share images between teams.
+- Maintain versioned images.
+- Distribute application releases.
+- Support automated deployment pipelines.
+
+## 9. How Docker Architecture Works
+
+Consider a user requesting the execution of an Nginx container.
+
+The general execution flow is:
+
+1. The user submits a request through the Docker CLI.
+2. The Docker Client sends an API request.
+3. The Docker daemon receives and processes the request.
+4. The daemon coordinates image availability and container creation through its runtime components.
+5. containerd manages the container lifecycle.
+6. runc creates the container process and establishes the required isolation.
+7. The container starts executing.
+8. The client receives the operation result.
+
+The exact internal implementation can vary between Docker Engine versions and configurations.
+
+## 10. Client-Server Architecture Diagram
+
+```text
+             USER
+               |
+               v
+        DOCKER CLIENT
+          (Docker CLI)
+               |
+               v
+        DOCKER ENGINE API
+               |
+               v
+        DOCKER DAEMON
+            dockerd
+               |
+               v
+           containerd
+               |
+               v
+             runc
+               |
+               v
+        LINUX KERNEL
+               |
+               v
+       RUNNING CONTAINER
+```
+
+Image distribution involves a registry:
+
+```text
+       DOCKER CLIENT
+              |
+              v
+        DOCKER DAEMON
+              |
+              v
+       IMAGE REGISTRY
+          (Docker Hub)
+              |
+              v
+        CONTAINER IMAGE
+```
+
+## 11. Docker Architecture Characteristics
+
+### Separation of Responsibilities
+
+Different components manage different aspects of container operations.
+
+### API-Based Communication
+
+Docker clients communicate with the daemon through an API.
+
+### Runtime Integration
+
+Docker uses containerd and low-level runtime implementations to manage container execution.
+
+### Registry Integration
+
+Images can be retrieved from and distributed to registries.
+
+### Extensibility
+
+The architecture supports integration with automation tools, deployment platforms, and other infrastructure systems.
+
+## 12. Real-World Applications
+
+- Docker-based application deployment.
+- Automated CI/CD pipelines.
+- Container image distribution.
+- Microservice infrastructure.
+- Cloud-based application hosting.
+- Container management platforms.
+
+## 13. Key Takeaways
+
+Docker follows a client-server architecture.
+
+The Docker CLI acts as the user interface, dockerd manages Docker resources, containerd manages container lifecycle operations, and runc provides low-level container execution.
+
+Understanding the responsibilities of these components is essential for diagnosing container-related issues and learning advanced container technologies.
