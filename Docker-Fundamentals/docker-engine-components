@@ -1,0 +1,204 @@
+# 03 — Docker Engine Components
+
+## 1. Introduction
+
+Docker Engine is the core technology responsible for building and managing containerized applications.
+
+It provides the infrastructure required to create images, execute containers, manage networks, and maintain persistent storage.
+
+Docker Engine consists of multiple cooperating components.
+
+Understanding these components helps explain what happens internally when Docker operations are performed.
+
+## 2. What Is Docker Engine?
+
+Docker Engine is a containerization technology that provides the runtime environment and management interfaces for Docker containers.
+
+It includes:
+
+- Docker daemon.
+- Docker REST API.
+- Docker CLI.
+
+It also integrates with containerd and low-level container runtimes.
+
+## 3. Docker Daemon (dockerd)
+
+The Docker daemon is the central management service of Docker Engine.
+
+It listens for API requests and manages Docker resources.
+
+### Responsibilities
+
+- Container management.
+- Image management.
+- Network management.
+- Volume management.
+- Image building.
+- Registry communication.
+- Runtime coordination.
+
+The daemon runs as a background service.
+
+## 4. Docker CLI
+
+The Docker CLI is the command-line interface used to interact with Docker Engine.
+
+It accepts user instructions and communicates with the Docker daemon through the Docker Engine API.
+
+It provides a convenient interface for managing Docker resources.
+
+## 5. Docker REST API
+
+The Docker REST API allows external applications and clients to interact with Docker Engine.
+
+It enables automation tools and other software to perform Docker operations programmatically.
+
+Examples of supported operations include:
+
+- Container creation.
+- Container inspection.
+- Image management.
+- Network configuration.
+- Volume management.
+
+Access to the Docker API must be secured because unrestricted access can provide powerful control over the host.
+
+## 6. containerd
+
+containerd is a high-level container runtime.
+
+It is responsible for managing the lifecycle of containers and related resources.
+
+Important responsibilities include:
+
+### Image Management
+
+Managing image transfer, storage, and availability.
+
+### Container Lifecycle
+
+Managing container lifecycle operations.
+
+### Snapshot Management
+
+Managing filesystem snapshots associated with container images and writable container filesystems.
+
+### Runtime Integration
+
+Coordinating container execution through low-level runtime implementations.
+
+## 7. containerd-shim
+
+The containerd-shim is an intermediate process associated with container execution.
+
+It helps maintain container process management independently of the main containerd daemon process.
+
+This separation improves lifecycle management and helps prevent container processes from being directly tied to the lifetime of the containerd daemon.
+
+## 8. runc
+
+runc is a low-level runtime that implements the OCI Runtime Specification.
+
+It creates and starts containers by configuring Linux kernel isolation mechanisms.
+
+Its responsibilities include:
+
+- Setting up namespaces.
+- Configuring cgroups.
+- Preparing the root filesystem.
+- Applying process configuration.
+- Starting the container process.
+
+runc typically performs the initial container creation and execution setup, while the shim and container runtime coordinate ongoing lifecycle management.
+
+## 9. Open Container Initiative (OCI)
+
+The Open Container Initiative is an open governance project that develops standards for container formats and runtimes.
+
+Two important specifications are:
+
+### OCI Image Specification
+
+Defines the standard structure of container images, including manifests, configurations, and filesystem layers.
+
+### OCI Runtime Specification
+
+Defines how a container runtime should execute a container using a standardized configuration.
+
+These specifications improve interoperability between container tools.
+
+## 10. Linux Kernel Features Used by Containers
+
+### Namespaces
+
+Namespaces provide isolation for system resources.
+
+Examples:
+
+- PID namespace.
+- Network namespace.
+- Mount namespace.
+- User namespace.
+- IPC namespace.
+- UTS namespace.
+- Cgroup namespace.
+
+### Control Groups
+
+Control groups manage resource allocation and accounting.
+
+They support resource controls for CPU, memory, and I/O.
+
+### Capabilities
+
+Linux capabilities divide traditional root privileges into smaller units.
+
+They allow administrators to grant or remove specific privileges.
+
+### Seccomp
+
+Seccomp can restrict the system calls available to a process.
+
+### Linux Security Modules
+
+Security mechanisms such as SELinux and AppArmor can enforce additional restrictions on container processes.
+
+## 11. Relationship Between Docker Components
+
+| Component | Main responsibility |
+|---|---|
+| Docker CLI | User interaction |
+| dockerd | Docker resource management |
+| Docker API | Client-daemon communication |
+| containerd | Container lifecycle management |
+| containerd-shim | Container process management |
+| runc | Low-level container execution |
+| Linux kernel | Isolation and resource controls |
+| OCI | Container interoperability standards |
+
+## 12. Real-World Engineering Importance
+
+Understanding Docker Engine internals is useful when:
+
+- Troubleshooting containers that fail to start.
+- Diagnosing Docker daemon failures.
+- Investigating container runtime issues.
+- Understanding resource isolation.
+- Debugging container filesystem behavior.
+- Designing secure container environments.
+- Working with Kubernetes and other container platforms.
+
+## 13. Important Distinction
+
+Docker Engine and containerd are not the same product.
+
+Docker Engine provides a broader set of container management capabilities, while containerd focuses on container runtime management.
+
+Similarly, runc is not a replacement for Docker Engine. It is a low-level runtime used within container execution workflows.
+
+## 14. Key Takeaways
+
+Docker Engine combines user-facing tools, APIs, background services, and runtime components to manage containers.
+
+Understanding dockerd, containerd, containerd-shim, runc, OCI, and Linux kernel mechanisms provides a deeper understanding of container engineering.
