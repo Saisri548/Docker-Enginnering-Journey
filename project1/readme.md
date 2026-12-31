@@ -107,6 +107,10 @@ DELETE /api/students/:id
 - Containerization of frontend and backend
 - Docker image creation
 - Docker networking
+
+
+![Uploading image.png…]()
+
 - Docker volumes
 - Docker Compose
 - Database connectivity
