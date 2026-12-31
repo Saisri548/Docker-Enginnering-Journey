@@ -1,143 +1,216 @@
-# 03 — Docker Engine Components
+# Docker Engine – Architecture and Components
 
-![Docker](https://img.shields.io/badge/Docker-Engine-2496ED?logo=docker&logoColor=white)
-![Topic](https://img.shields.io/badge/Topic-Architecture-blue)
-![Level](https://img.shields.io/badge/Level-Beginner%20to%20Advanced-green)
+## 1. What is Docker Engine?
 
-## 1. Introduction
+Docker Engine is the core technology responsible for building, running, and managing Docker containers.
 
-Docker Engine is the core technology responsible for building, running, and managing containers.
+It provides the environment required to:
+- Build container images.
+- Create and start containers.
+- Manage container lifecycle.
+- Manage networks and storage.
+- Communicate with container runtimes.
+- Interact with the Linux kernel.
 
-It follows a client-server architecture. The Docker client sends requests, and the Docker daemon processes them with help from lower-level container runtime components.
+Docker Engine follows a **client-server architecture**.
 
 ## 2. Docker Engine Architecture
 
+```text
+                 USER
+                   |
+                   v
+             DOCKER CLIENT
+               (Docker CLI)
+                   |
+                   v
+             REST API
+          (Docker Engine API)
+                   |
+                   v
+            DOCKER DAEMON
+                dockerd
+                   |
+                   v
+              containerd
+                   |
+                   v
+        containerd-shim-runc-v2
+                   |
+                   v
+                 runc
+                   |
+                   v
+              LINUX KERNEL
+                   |
+                   v
+              CONTAINER
+```
 
-
-## 3. Major Components
+## 3. Components of Docker Engine
 
 ### 3.1 Docker Client (Docker CLI)
 
-The Docker client is the interface through which users interact with Docker.
+The Docker Client is the command-line interface through which users interact with Docker.
 
-It accepts commands and communicates with the Docker daemon through the Docker Engine API.
+It accepts commands from users and communicates with the Docker Daemon through the Docker Engine API.
+
+**Responsibilities:**
+- Accept Docker commands.
+- Send requests to the Docker Daemon.
+- Display command output.
+- Manage containers and images through API requests.
 
 **Examples:**
 
 ```bash
-docker version
-docker info
+docker pull nginx
 docker images
+docker run -d -p 8080:80 nginx
 docker ps
-docker run nginx
-docker stop <container_id>
+docker stop container_id
+docker rm container_id
 ```
 
-**Key responsibilities:**
-- Accepts user commands.
-- Sends requests to the Docker daemon.
-- Displays command results.
-- Supports communication with local or remote Docker daemons.
+### 3.2 Docker REST API
 
-### 3.2 Docker Engine API
+The Docker REST API acts as the communication interface between the Docker Client and Docker Daemon.
 
-The Docker Engine API provides the communication interface between the Docker client and daemon.
+It allows applications and tools to interact with Docker programmatically.
 
-It exposes endpoints for managing Docker resources.
+**Responsibilities:**
+- Receive API requests.
+- Communicate Docker operations.
+- Return responses.
+- Enable automation and integration.
 
-**Examples of operations:**
+**Example:**
 
-| Operation | Purpose |
-|---|---|
-| Images | List, pull and manage images |
-| Containers | Create, start and stop containers |
-| Networks | Create and manage networks |
-| Volumes | Manage persistent storage |
-| System | Retrieve Docker information |
+```text
+Docker CLI
+    |
+    v
+REST API
+    |
+    v
+Docker Daemon
+```
 
-The Docker CLI uses this API behind the scenes.
+Docker supports communication through:
+- Unix sockets (Linux).
+- Named pipes (Windows).
+- TCP sockets (when configured).
 
 ### 3.3 Docker Daemon (dockerd)
 
-The Docker daemon is the background service that manages Docker objects.
+Docker Daemon is the central background service responsible for managing Docker objects.
 
-It is responsible for:
-- Managing images and containers.
-- Managing Docker networks and volumes.
-- Communicating with containerd.
-- Pulling and pushing images.
-- Exposing the Docker Engine API.
+It continuously runs in the background and processes requests received through the Docker API.
+
+**Responsibilities:**
+- Manage images.
+- Create and manage containers.
+- Manage Docker networks.
+- Manage volumes.
+- Coordinate container lifecycle.
+- Communicate with containerd.
 
 **Useful commands:**
 
 ```bash
-sudo systemctl status docker
-sudo systemctl start docker
-sudo systemctl stop docker
-sudo systemctl restart docker
-sudo journalctl -u docker
+systemctl status docker
+systemctl start docker
+systemctl stop docker
+systemctl restart docker
+journalctl -u docker
 ```
-
-> [!IMPORTANT]
-> The Docker daemon is not the same thing as the container runtime. The daemon manages Docker operations, while lower-level runtime components handle container execution.
 
 ### 3.4 containerd
 
-containerd is an industry-standard container runtime that manages the container lifecycle.
+containerd is a high-level container runtime responsible for managing the complete container lifecycle.
 
-It handles operations such as:
-- Image transfer and storage.
-- Container creation.
-- Snapshot management.
-- Container execution lifecycle.
-- Runtime integration.
+Docker Daemon delegates many container lifecycle operations to containerd.
 
-Docker uses containerd to manage container lifecycle operations.
+**Responsibilities:**
+- Manage container lifecycle.
+- Manage container images and snapshots.
+- Coordinate container execution.
+- Manage runtime processes.
+- Communicate with low-level runtimes.
 
 ### 3.5 containerd-shim
 
-The containerd-shim acts as an intermediate process between containerd and the container runtime.
+The containerd-shim is an intermediate process between containerd and the low-level runtime.
 
-It helps keep the container process independent of the containerd process lifecycle.
+It helps maintain the container process independently of the runtime process.
 
-For example, when containerd restarts, the shim can allow an existing container process to continue running.
+**Responsibilities:**
+- Keep container processes running independently of runc.
+- Manage container standard input/output.
+- Report container exit status.
+- Support container lifecycle management.
 
 ### 3.6 runc
 
-runc is a low-level container runtime that creates and starts containers according to the Open Container Initiative (OCI) runtime specifications.
+runc is a low-level OCI-compliant container runtime.
 
-It uses Linux kernel features to establish container isolation.
+It is responsible for actually creating and starting containers using Linux kernel features.
 
-Responsibilities include:
-- Creating container processes.
-- Configuring namespaces.
-- Applying resource controls.
-- Setting up filesystem isolation.
-- Starting the application process.
+**Responsibilities:**
+- Create container processes.
+- Configure namespaces.
+- Configure cgroups.
+- Apply container isolation.
+- Start the container process.
 
 ### 3.7 Linux Kernel
 
-The Linux kernel provides the underlying mechanisms that make container isolation possible.
+The Linux Kernel provides the underlying operating system features that make containerization possible.
 
-| Kernel feature | Purpose |
+Docker does not create a separate kernel for every container. Containers share the host operating system kernel.
+
+**Important kernel features:**
+
+| Feature | Purpose |
 |---|---|
-| Namespaces | Isolate process, network, mount and other system views |
-| cgroups | Control and account for resource usage |
-| Capabilities | Divide root privileges into smaller permissions |
-| seccomp | Restrict available system calls |
-| LSM / SELinux | Apply mandatory access-control policies |
+| Namespaces | Process and resource isolation |
+| Cgroups | CPU and memory resource control |
+| Capabilities | Fine-grained privilege control |
+| Seccomp | Restrict system calls |
+| Netfilter | Network packet filtering |
+| OverlayFS | Layered filesystem support |
 
-## 4. How Components Work Together
+## 4. How Docker Engine Components Work Together
 
-Consider this command:
+Consider the following command:
 
 ```bash
-docker run -d --name web nginx
+docker run -d -p 8080:80 nginx
 ```
 
-The following sequence takes place:
+The execution flow:
 
-1. Docker CLI accepts the command.
-2. Docker CLI sends a request through the Engine API.
-3. dockerd processes the request.
-4.
+1. Docker CLI receives the command.
+2. Docker CLI sends an API request to Docker Daemon.
+3. Docker Daemon processes the request.
+4. If the image is unavailable locally, Docker retrieves it from a registry.
+5. Docker Daemon communicates with containerd.
+6. containerd prepares the container and coordinates execution.
+7. containerd-shim manages the container process.
+8. runc creates the container using Linux kernel features.
+9. The Linux kernel provides isolation and resource management.
+10. The Nginx container starts running.
+
+## 5. Important Distinction
+
+| Component | Main responsibility |
+|---|---|
+| Docker CLI | Accepts user commands |
+| REST API | Communication interface |
+| dockerd | Docker object management |
+| containerd | Container lifecycle management |
+| containerd-shim | Container process supervision |
+| runc | Creates and starts containers |
+| Linux Kernel | Isolation and resource management |
+
+## 6. Important
