@@ -1,0 +1,11 @@
+FROM node:18 as builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+RUN npm run build
+
+FROM nginx:alphine
+COPY --from=builder /app/dist /usr/share/nginx/html
+EXPOSE 90
+CMD ["nginx","-g","daemon off"]
